@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Анализ отзывов | Чат поддержки</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: #fff;
+        min-height: 100vh;
+        background-image: url("https://i.pinimg.com/originals/4f/0a/96/4f0a962300ed883b1403de6fbfeaa461.gif");
+        background-size: cover;
+        background-repeat: no-repeat;
+        padding: 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 300;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .input-section {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 500;
+            font-size: 1.1rem;
+        }
+
+        .review-input {
+            width: 100%;
+            min-height: 140px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 12px;
+            padding: 16px;
+            color: #fff;
+            font-size: 16px;
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+
+        .review-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            background: rgba(255,255,255,0.15);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .rating-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+
+        .rating-label {
+            font-weight: 500;
+            font-size: 1.1rem;
+        }
+
+        .rating-select {
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 10px;
+            padding: 10px 16px;
+            color: #fff;
+            font-size: 16px;
+            min-width: 80px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px;
+            padding-right: 40px;
+        }
+
+        .rating-select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .rating-select option {
+            background: #1e293b;
+            color: #fff;
+            padding: 8px;
+        }
+
+        .analyze-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+        }
+
+        .analyze-btn:active {
+            transform: translateY(0);
+        }
+
+        .results-section {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .results-section.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .message {
+            margin-bottom: 20px;
+            padding: 20px;
+            border-radius: 15px;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .user-message {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.3), rgba(37, 99, 235, 0.3));
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            margin-left: 40px;
+            text-align: right;
+        }
+
+        .bot-message {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.2);
+            margin-right: 40px;
+        }
+
+        .message-header {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .message-content {
+            white-space: pre-wrap;
+            line-height: 1.5;
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .analysis-item {
+            background: rgba(255,255,255,0.1);
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .analysis-label {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            margin-bottom: 5px;
+        }
+
+        .analysis-value {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .stats-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #3b82f6;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .stats-link:hover {
+            text-decoration: underline;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .input-section, .results-section {
+                padding: 25px 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .rating-group {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+            
+            .user-message, .bot-message {
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Анализ отзывов</h1>
+            <p>Получите детальный анализ тональности и психотипа клиента</p>
+        </div>
+
+        <!-- Секция ввода - вверху страницы -->
+        <div class="input-section">
+            <div class="input-group">
+                <label for="review">Текст отзыва:</label>
+                <textarea 
+                    id="review" 
+                    class="review-input" 
+                    placeholder="Введите текст отзыва клиента..."
+                ></textarea>
+            </div>
+
+            <div class="rating-group">
+                <span class="rating-label">Оценка клиента:</span>
+                <select id="rating" class="rating-select">
+                    <option value="1">1 ⭐</option>
+                    <option value="2">2 ⭐⭐</option>
+                    <option value="3">3 ⭐⭐⭐</option>
+                    <option value="4">4 ⭐⭐⭐⭐</option>
+                    <option value="5" selected>5 ⭐⭐⭐⭐⭐</option>
+                </select>
+            </div>
+
+            <button class="analyze-btn" onclick="send()">
+                🔍 Проанализировать отзыв
+            </button>
+
+            <a href="/stats" class="stats-link">📊 Посмотреть статистику</a>
+        </div>
+
+        <!-- Секция результатов - внизу страницы -->
+        <div id="res" class="results-section"></div>
+    </div>
+
+    <script>
+        async function send() {
+            const review = document.getElementById('review').value.trim();
+            const rating = document.getElementById('rating').value;
+            const resultsDiv = document.getElementById('res');
+
+            if (!review) {
+                alert('Пожалуйста, введите текст отзыва');
+                return;
+            }
+
+            // Показываем индикатор загрузки
+            resultsDiv.innerHTML = '<div class="message bot-message">⏳ Анализируем отзыв...</div>';
+            resultsDiv.classList.add('show');
+
+            try {
+                let r = await fetch("/analyze", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        review: review,
+                        rating: rating
+                    })
+                });
+
+                let j = await r.json();
+
+                // Форматируем ответ
+                resultsDiv.innerHTML = `
+                    <div class="message user-message">
+                        <div class="message-header">КЛИЕНТ</div>
+                        <div class="message-content">${review}</div>
+                    </div>
+                    <div class="message bot-message">
+                        <div class="message-header">АНАЛИЗ</div>
+                        <div class="analysis-grid">
+                            <div class="analysis-item">
+                                <div class="analysis-label">Тональность</div>
+                                <div class="analysis-value">${j.sentiment}</div>
+                            </div>
+                            <div class="analysis-item">
+                                <div class="analysis-label">Психотип</div>
+                                <div class="analysis-value">${j.psychotype}</div>
+                            </div>
+                            <div class="analysis-item">
+                                <div class="analysis-label">Темы</div>
+                                <div class="analysis-value">${j.topics.join(", ")}</div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.2);">
+                            <div class="message-header">РЕКОМЕНДУЕМЫЙ ОТВЕТ</div>
+                            <div class="message-content">${j.answer}</div>
+                        </div>
+                    </div>
+                `;
+                
+                resultsDiv.classList.add('show');
+
+            } catch (error) {
+                resultsDiv.innerHTML = `
+                    <div class="message bot-message">
+                        <div style="color: #ef4444;">❌ Ошибка при анализе отзыва. Пожалуйста, попробуйте еще раз.</div>
+                    </div>
+                `;
+                resultsDiv.classList.add('show');
+            }
+        }
+
+        // Добавляем обработчик Enter для текстового поля
+        document.getElementById('review').addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter') {
+                send();
+            }
+        });
+    </script>
+</body>
+</html>
